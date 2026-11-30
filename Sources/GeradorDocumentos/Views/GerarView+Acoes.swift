@@ -112,7 +112,18 @@ extension GerarView {
         valores = [:]
         preencher(.tudo)
         copias = modelo?.copias ?? 1
-        focoNoNome = true
+        focarNoNome()
+    }
+
+    /// Põe o cursor no nome do paciente, pronto para digitar o próximo.
+    /// Só "focoNoNome = true" não bastava no X: o foco ainda constava como do campo (nada mudava)
+    /// e o próprio X some ao limpar o nome, tirando o cursor do campo. Solta e devolve o foco
+    /// logo depois, quando a tela já se redesenhou.
+    func focarNoNome() {
+        focoNoNome = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            focoNoNome = true
+        }
     }
 
     /// Recalcula os campos; ao trocar o paciente, os dados do local não são apagados (e vice-versa).
