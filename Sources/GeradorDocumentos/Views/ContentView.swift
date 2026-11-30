@@ -49,6 +49,8 @@ struct ContentView: View {
                         CompactarPastaBotao()
                         SeletorDeImpressora()
                     }
+                    // A barra lateral limita cada linha a uma linha de texto; aqui as explicações quebram.
+                    .lineLimit(nil)
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
