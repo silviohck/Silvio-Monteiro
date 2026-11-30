@@ -320,7 +320,7 @@ struct ModeloEditor: View {
                     TituloSecao("Vem da pasta sincronizada", icone: "arrow.triangle.2.circlepath")
                 } footer: {
                     Text("Edite o arquivo no Word: ao voltar para o app, as mudanças entram sozinhas. Para tirar este modelo do app, apague ou mova o arquivo na pasta.")
-                        .foregroundStyle(.secondary)
+                        .rodapeDeSecao()
                 }
             }
 
@@ -348,7 +348,7 @@ struct ModeloEditor: View {
                 TituloSecao("Impressão", icone: "printer.fill")
             } footer: {
                 Text("Quantas cópias sair quando este modelo é impresso pelo app (tela Gerar documento e Histórico).")
-                    .foregroundStyle(.secondary)
+                    .rodapeDeSecao()
             }
 
             Section {

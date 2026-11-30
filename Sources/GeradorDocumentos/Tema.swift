@@ -135,6 +135,15 @@ extension View {
             .preferredColorScheme(aparencia.esquema)
     }
 
+    /// Texto de explicação embaixo de uma seção de formulário: cinza e alinhado à esquerda.
+    /// Sem isso, o formulário agrupado do macOS alinhava as linhas pela direita.
+    func rodapeDeSecao() -> some View {
+        self
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     /// Fundo suave no lugar do branco/preto padrão de formulários e listas.
     func fundoSuave(_ cor: Color = Tema.fundo) -> some View {
         self

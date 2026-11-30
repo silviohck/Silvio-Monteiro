@@ -37,6 +37,12 @@ jobs:
           open Orthck.app
           sleep 15
           screencapture -x capturas/01-gerar.png || true
+          osascript -e 'quit app "Orthck"' || true
+          sleep 3
+          defaults write com.silviomonteiro.GeradorDocumentos tamanhoTexto -int 2
+          open Orthck.app
+          sleep 12
+          screencapture -x capturas/02-gerar-texto-grande.png || true
           ls -la capturas
           for f in capturas/*.png; do sips -Z 1600 "$f" >/dev/null || true; echo "=====INICIO $(basename $f)"; base64 -i "$f" | fold -w 76; echo "=====FIM"; done
       - uses: actions/upload-artifact@v4

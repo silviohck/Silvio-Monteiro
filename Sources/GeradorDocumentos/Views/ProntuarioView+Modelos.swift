@@ -329,7 +329,7 @@ extension ProntuarioView {
             TituloSecao("Meus modelos", icone: "person.text.rectangle")
         } footer: {
             Text("Só os modelos que você salvou. Com o mesmo nome, substitui o anterior; clique direito para apagar. Não salve dados de um paciente específico.")
-                .foregroundStyle(.secondary)
+                .rodapeDeSecao()
         }
     }
 
@@ -361,7 +361,7 @@ extension ProntuarioView {
             TituloSecao("Modelos de atendimento do app", icone: "text.book.closed.fill")
         } footer: {
             Text("A estrela ★ põe o modelo nos favoritos deste local (atalhos acima da busca). Escolha o lado e clique no modelo: Q.P., H.D.A., exame físico, diagnóstico, CID e programação são preenchidos nas linhas da ficha. Complete os ___ e ajuste o que precisar. Os textos são pontos de partida.")
-                .foregroundStyle(.secondary)
+                .rodapeDeSecao()
         }
         .alert(
             "Substituir o que já está escrito?",

@@ -344,7 +344,7 @@ struct ProntuarioView: View {
                 TituloSecao("Identificação", icone: "person.text.rectangle.fill")
             } footer: {
                 Text("Vem do cadastro do paciente, do local e da data de hoje. O que você completar aqui (CPF, bairro, CNS…) fica guardado no cadastro.")
-                    .foregroundStyle(.secondary)
+                    .rodapeDeSecao()
             }
         }
     }
@@ -407,7 +407,7 @@ struct ProntuarioView: View {
             TituloSecao("Atendimento", icone: "stethoscope")
         } footer: {
             Text("Negrito: selecione um trecho e aperte ⌘B (ou o botão Negrito no alto). Ele fica entre ** aqui e sai em negrito no Word. Anamnese, exame e conduta valem só para este prontuário: não ficam no cadastro e não passam para o próximo paciente.")
-                .foregroundStyle(.secondary)
+                .rodapeDeSecao()
         }
     }
 

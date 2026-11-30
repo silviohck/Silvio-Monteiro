@@ -36,9 +36,22 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(Secao.allCases, selection: $secao) { item in
-                Label(item.rawValue, systemImage: item.icone)
-                    .badge(item == .fila ? armazenamento.pendentesNaFila : 0)
+            List(selection: $secao) {
+                ForEach(Secao.allCases) { item in
+                    Label(item.rawValue, systemImage: item.icone)
+                        .badge(item == .fila ? armazenamento.pendentesNaFila : 0)
+                }
+                // Backup e impressora rolam junto com a lista. Presos embaixo (altura fixa), eles faziam
+                // o conteúdo ficar mais alto que a janela em telas menores ou com texto maior: a logo
+                // sumia atrás dos botões da janela e o Google Drive e a Impressora ficavam cortados.
+                Section {
+                    VStack(alignment: .leading, spacing: 13) {
+                        CompactarPastaBotao()
+                        SeletorDeImpressora()
+                    }
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
             .fundoSuave(Tema.lateral)
             .safeAreaInset(edge: .top, spacing: 0) {
@@ -67,18 +80,6 @@ struct ContentView: View {
                 }
             }
             .navigationSplitViewColumnWidth(min: 210, ideal: 230)
-            .safeAreaInset(edge: .bottom) {
-                VStack(alignment: .leading, spacing: 13) {
-                    CompactarPastaBotao()
-                    SeletorDeImpressora()
-                }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Tema.lateral)
-                .overlay(alignment: .top) {
-                    Rectangle().fill(Tema.borda.opacity(0.75)).frame(height: 1)
-                }
-            }
         } detail: {
             switch secao ?? .gerar {
             case .gerar: GerarView()

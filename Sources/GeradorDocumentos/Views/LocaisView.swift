@@ -99,7 +99,7 @@ struct LocalEditor: View {
                 TituloSecao("Onde salvar os documentos deste local", icone: "folder.fill")
             } footer: {
                 Text("Os documentos gerados são salvos aqui, separados em subpastas por tipo (Receitas, Laudos…).")
-                    .foregroundStyle(.secondary)
+                    .rodapeDeSecao()
             }
             Section {
                 HStack {

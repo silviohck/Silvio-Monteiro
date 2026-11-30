@@ -178,7 +178,7 @@ extension GerarView {
             TituloSecao("Campos do documento", icone: "list.bullet.rectangle.fill")
         } footer: {
             Text("Preenchidos com o cadastro do paciente, o local e a data de hoje. Você pode alterar qualquer valor. Só os dados gerais (CPF, nascimento, contato) ficam no cadastro; campos como CID valem só para este documento.")
-                .foregroundStyle(.secondary)
+                .rodapeDeSecao()
         }
     }
 
@@ -186,21 +186,21 @@ extension GerarView {
     func secaoSalvar(_ modelo: ModeloDocumento) -> some View {
         Section {
             Toggle("Abrir o documento depois de gerar", isOn: $abrirAoGerar)
-            HStack {
-                Picker("Depois de gerar", selection: $acaoDepoisDeGerar) {
-                    Text("Adicionar à fila de impressão").tag("fila")
-                    Text("Imprimir agora").tag("imprimir")
-                    Text("Só abrir").tag("salvar")
-                }
-                .pickerStyle(.menu)
-                Spacer()
+            // Em linhas separadas: lado a lado, o menu ficava espremido ("Adicionar à fil…") ou sumia.
+            Picker("Depois de gerar", selection: $acaoDepoisDeGerar) {
+                Text("Adicionar à fila de impressão").tag("fila")
+                Text("Imprimir agora").tag("imprimir")
+                Text("Só abrir").tag("salvar")
+            }
+            .pickerStyle(.menu)
+            LabeledContent("Cópias") {
                 Stepper(value: $copias, in: 1...20) {
                     Text("\(copias) \(copias == 1 ? "cópia" : "cópias")")
                         .monospacedDigit()
                 }
                 .fixedSize()
-                .help("Quantas cópias guardar na fila ou enviar à impressora")
             }
+            .help("Quantas cópias guardar na fila ou enviar à impressora")
             if acaoDepoisDeGerar == "fila" {
                 Text("O Word será salvo normalmente e ficará aguardando na aba Fila de impressão.")
                     .fonteApp(.apoio)
