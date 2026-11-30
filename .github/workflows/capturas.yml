@@ -1,0 +1,42 @@
+name: Capturas de tela (diagnóstico)
+
+on:
+  push:
+    branches: ['claude/**']
+  workflow_dispatch:
+
+jobs:
+  montar:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/build-app.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-macos15
+          path: dist/Orthck-AppleSilicon.zip
+
+  capturar:
+    needs: montar
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [macos-15, macos-26]
+    runs-on: ${{ matrix.sistema }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-macos15
+      - name: Abrir o app e capturar a tela
+        run: |
+          sw_vers
+          ditto -x -k Orthck-AppleSilicon.zip .
+          mkdir -p capturas
+          open Orthck.app
+          sleep 15
+          screencapture -x capturas/01-gerar.png || true
+          ls -la capturas
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas-${{ matrix.sistema }}
+          path: capturas
