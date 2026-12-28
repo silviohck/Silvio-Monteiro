@@ -275,12 +275,23 @@ final class Armazenamento: ObservableObject {
         dados.favoritosPorLocal[chave] = ordem + escondidos
     }
 
+    /// Põe os favoritos do local em ordem alfabética (o usuário ajusta depois, se quiser).
+    func ordenarFavoritosAlfabeticamente(noLocal local: LocalAtendimento?) {
+        let chave = Self.chaveDosFavoritos(local?.id)
+        guard let lista = dados.favoritosPorLocal[chave], lista.count > 1 else { return }
+        dados.favoritosPorLocal[chave] = lista.sorted {
+            $0.localizedStandardCompare($1) == .orderedAscending
+        }
+    }
+
     /// Os favoritos deste local, na ordem escolhida.
     func favoritos(para local: LocalAtendimento?) -> [ModeloDocumento] {
         let disponiveis = modelos(para: local)
+        var vistos = Set<UUID>()
+        // Sem repetidos: um nome guardado duas vezes (ex.: maiúsculas diferentes) embaralharia a ordem.
         return (dados.favoritosPorLocal[Self.chaveDosFavoritos(local?.id)] ?? []).compactMap { nome in
             disponiveis.first { Self.mesmoNome($0.nome, nome) }
-        }
+        }.filter { vistos.insert($0.id).inserted }
     }
 
     /// Favoritos de versões anteriores (uma lista só): cada local fica com os que tem modelo com

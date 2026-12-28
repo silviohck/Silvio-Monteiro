@@ -23,6 +23,8 @@ struct GerarView: View {
     /// Subpasta = tipo do modelo (Receitas, Atestados…); filtra os modelos e é onde o documento é salvo.
     @AppStorage("subpastaSelecionada") var subpasta = ""
     @State var mostrandoCadastro = false
+    /// Modo de mudar a ordem dos favoritos (lista numerada com setas).
+    @State var organizandoFavoritos = false
     @State var pacienteEmEdicao: Paciente.ID?
     @FocusState var focoNoNome: Bool
     /// Paciente escolhido quando há mais de um cadastro com o mesmo nome.

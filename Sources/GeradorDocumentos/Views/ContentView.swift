@@ -66,9 +66,9 @@ struct ContentView: View {
                     Rectangle().fill(Tema.borda.opacity(0.75)).frame(height: 1)
                 }
             }
-            .navigationSplitViewColumnWidth(min: 210, ideal: 230)
+            .navigationSplitViewColumnWidth(min: 220, ideal: 240)
             .safeAreaInset(edge: .bottom) {
-                VStack(alignment: .leading, spacing: 13) {
+                VStack(alignment: .leading, spacing: 10) {
                     CompactarPastaBotao()
                     SeletorDeImpressora()
                 }
@@ -122,21 +122,19 @@ struct CompactarPastaBotao: View {
     @State private var restaurando = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             TituloSecao("Backup", icone: "archivebox.fill")
+                .help("Uma cópia dos dados é guardada sozinha todo dia (últimos 30 dias).")
+            // Texto curto para caber na barra lateral estreita, sem cortar.
             Button {
                 restaurando = true
             } label: {
-                Label("Restaurar uma cópia…", systemImage: "clock.arrow.circlepath")
+                Label("Restaurar cópia…", systemImage: "clock.arrow.circlepath")
+                    .lineLimit(1)
                     .frame(maxWidth: .infinity)
             }
-            .help("Volta os pacientes, locais e histórico para uma das cópias diárias guardadas pelo app")
-            Text("Uma cópia dos dados é guardada sozinha todo dia (últimos 30 dias).")
-                .fonteApp(.legenda)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            .help("Uma cópia dos dados é guardada sozinha todo dia (últimos 30 dias). Clique para voltar os pacientes, locais e histórico para uma delas.")
             CopiaNaNuvem()
-                .padding(.top, 4)
         }
         .sheet(isPresented: $restaurando) {
             RestaurarBackupView()

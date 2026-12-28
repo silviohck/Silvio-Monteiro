@@ -34,20 +34,23 @@ struct CopiaNaNuvem: View {
                         Text(armazenamento.situacaoNuvem)
                             .fonteApp(.legenda)
                             .foregroundStyle(.secondary)
-                            .lineLimit(3)
+                            .lineLimit(2)
+                            .help(armazenamento.situacaoNuvem)
                     }
                     if armazenamento.envioPendente {
-                        Text("Mudanças vão para o Drive em até 30 segundos (ou ao fechar o app).")
+                        Text("Envio ao Drive em instantes…")
                             .fonteApp(.legenda)
                             .foregroundStyle(.secondary)
-                            .lineLimit(2)
+                            .lineLimit(1)
+                            .help("Mudanças vão para o Drive em até 30 segundos (ou ao fechar o app).")
                     }
                 }
             } else {
                 Button {
                     conectando = true
                 } label: {
-                    Label("Conectar ao Google Drive…", systemImage: "icloud.and.arrow.up")
+                    Label("Conectar ao Drive…", systemImage: "icloud.and.arrow.up")
+                        .lineLimit(1)
                         .frame(maxWidth: .infinity)
                 }
                 .help("Guarda os dados no seu Google Drive e, ao abrir o app, traz o que mudou em outro computador")

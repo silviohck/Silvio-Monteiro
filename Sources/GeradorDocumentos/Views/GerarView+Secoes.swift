@@ -36,6 +36,131 @@ extension GerarView {
         }
     }
 
+    /// Atalhos para os modelos mais usados (ex.: Retorno): um clique já escolhe subpasta e modelo.
+    /// Em grade, lida da esquerda para a direita e de cima para baixo, na ordem escolhida.
+    func gradeDeFavoritos(_ favoritos: [ModeloDocumento]) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 8)], alignment: .leading, spacing: 8) {
+            ForEach(favoritos) { favorito in
+                Button {
+                    irParaFavorito(favorito)
+                } label: {
+                    Label {
+                        Text(favorito.nome)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    } icon: {
+                        Image(systemName: "star.fill")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.bordered)
+                .tint(favorito.id.uuidString == modeloSelecionado ? Tema.destaque : nil)
+                .help("\(favorito.categoria.replacingOccurrences(of: Armazenamento.separadorDeSubpastas, with: " › ")) › \(favorito.nome)")
+                // Reorganizar: arrastar um favorito para cima de outro, ou pelo clique direito.
+                .draggable(favorito.id.uuidString)
+                .dropDestination(for: String.self) { ids, _ in
+                    guard let id = ids.first, let arrastado = favoritos.first(where: { $0.id.uuidString == id }),
+                          arrastado.id != favorito.id else { return false }
+                    let indiceArrastado = favoritos.firstIndex { $0.id == arrastado.id } ?? 0
+                    let indiceAlvo = favoritos.firstIndex { $0.id == favorito.id } ?? 0
+                    // Para a direita: entra depois do alvo; para a esquerda: antes.
+                    let antesDe = indiceArrastado < indiceAlvo
+                        ? (indiceAlvo + 1 < favoritos.count ? favoritos[indiceAlvo + 1] : nil)
+                        : favorito
+                    armazenamento.moverFavorito(arrastado, paraAntesDe: antesDe, noLocal: local)
+                    return true
+                }
+                .contextMenu {
+                    let indice = favoritos.firstIndex { $0.id == favorito.id } ?? 0
+                    Button("Mover para a esquerda") {
+                        armazenamento.moverFavorito(favorito, paraAntesDe: favoritos[indice - 1], noLocal: local)
+                    }
+                    .disabled(indice == 0)
+                    Button("Mover para a direita") {
+                        armazenamento.moverFavorito(
+                            favorito,
+                            paraAntesDe: indice + 2 < favoritos.count ? favoritos[indice + 2] : nil,
+                            noLocal: local
+                        )
+                    }
+                    .disabled(indice == favoritos.count - 1)
+                    Button("Mover para o início") {
+                        armazenamento.moverFavorito(favorito, paraAntesDe: favoritos.first, noLocal: local)
+                    }
+                    .disabled(indice == 0)
+                    Button("Mover para o fim") {
+                        armazenamento.moverFavorito(favorito, paraAntesDe: nil, noLocal: local)
+                    }
+                    .disabled(indice == favoritos.count - 1)
+                    Divider()
+                    Button("Tirar dos favoritos") {
+                        armazenamento.alternarFavorito(favorito, noLocal: local?.id)
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    /// Modo Reorganizar: lista numerada, de cima para baixo, com setas para subir e descer.
+    /// A ordem daqui é a mesma da grade (1º = primeiro à esquerda, na linha de cima).
+    func organizarFavoritos(_ favoritos: [ModeloDocumento]) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(Array(favoritos.enumerated()), id: \.element.id) { indice, favorito in
+                HStack(spacing: 8) {
+                    Text("\(indice + 1).")
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .frame(width: 26, alignment: .trailing)
+                    Text(favorito.nome)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Button {
+                        armazenamento.moverFavorito(favorito, paraAntesDe: favoritos.first, noLocal: local)
+                    } label: { Image(systemName: "arrow.up.to.line") }
+                    .disabled(indice == 0)
+                    .help("Mover para o primeiro lugar")
+                    Button {
+                        armazenamento.moverFavorito(favorito, paraAntesDe: favoritos[indice - 1], noLocal: local)
+                    } label: { Image(systemName: "chevron.up") }
+                    .disabled(indice == 0)
+                    .help("Subir uma posição")
+                    Button {
+                        armazenamento.moverFavorito(
+                            favorito, paraAntesDe: indice + 2 < favoritos.count ? favoritos[indice + 2] : nil, noLocal: local
+                        )
+                    } label: { Image(systemName: "chevron.down") }
+                    .disabled(indice == favoritos.count - 1)
+                    .help("Descer uma posição")
+                    Button {
+                        armazenamento.alternarFavorito(favorito, noLocal: local?.id)
+                    } label: { Image(systemName: "xmark") }
+                    .help("Tirar dos favoritos")
+                }
+                .buttonStyle(.borderless)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(RoundedRectangle(cornerRadius: 6).stroke(Tema.borda))
+            }
+            HStack {
+                Button {
+                    armazenamento.ordenarFavoritosAlfabeticamente(noLocal: local)
+                } label: {
+                    Label("Pôr em ordem alfabética", systemImage: "textformat.abc")
+                }
+                .help("Ordena de A a Z; depois dá para ajustar com as setas")
+                Spacer()
+                Button("Pronto") {
+                    withAnimation(.easeInOut(duration: 0.15)) { organizandoFavoritos = false }
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .padding(.top, 4)
+        }
+        .padding(.vertical, 2)
+    }
+
     /// Subpasta (menu em níveis) e modelo.
     var secaoDocumento: some View {
         Section {
@@ -46,69 +171,20 @@ extension GerarView {
             } else {
                 let favoritos = armazenamento.favoritos(para: local)
                 if !favoritos.isEmpty {
-                    // Atalhos para os modelos mais usados (ex.: Retorno): um clique já escolhe subpasta e modelo.
-                    // Em grade (todos à vista, do mesmo tamanho), em vez de uma fila que rola para o lado.
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 8)], alignment: .leading, spacing: 8) {
-                        ForEach(favoritos) { favorito in
-                            Button {
-                                irParaFavorito(favorito)
-                            } label: {
-                                Label {
-                                    Text(favorito.nome)
-                                        .lineLimit(1)
-                                        .truncationMode(.middle)
-                                } icon: {
-                                    Image(systemName: "star.fill")
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            }
-                            .buttonStyle(.bordered)
-                            .tint(favorito.id.uuidString == modeloSelecionado ? Tema.destaque : nil)
-                            .help("\(favorito.categoria.replacingOccurrences(of: Armazenamento.separadorDeSubpastas, with: " › ")) › \(favorito.nome) — arraste para mudar a ordem")
-                            // Reorganizar: arrastar um favorito para cima de outro, ou pelo clique direito.
-                            .draggable(favorito.id.uuidString)
-                            .dropDestination(for: String.self) { ids, _ in
-                                guard let id = ids.first, let arrastado = favoritos.first(where: { $0.id.uuidString == id }),
-                                      arrastado.id != favorito.id else { return false }
-                                let indiceArrastado = favoritos.firstIndex { $0.id == arrastado.id } ?? 0
-                                let indiceAlvo = favoritos.firstIndex { $0.id == favorito.id } ?? 0
-                                // Para a direita: entra depois do alvo; para a esquerda: antes.
-                                let antesDe = indiceArrastado < indiceAlvo
-                                    ? (indiceAlvo + 1 < favoritos.count ? favoritos[indiceAlvo + 1] : nil)
-                                    : favorito
-                                armazenamento.moverFavorito(arrastado, paraAntesDe: antesDe, noLocal: local)
-                                return true
-                            }
-                            .contextMenu {
-                                let indice = favoritos.firstIndex { $0.id == favorito.id } ?? 0
-                                Button("Mover para a esquerda") {
-                                    armazenamento.moverFavorito(favorito, paraAntesDe: favoritos[indice - 1], noLocal: local)
-                                }
-                                .disabled(indice == 0)
-                                Button("Mover para a direita") {
-                                    armazenamento.moverFavorito(
-                                        favorito,
-                                        paraAntesDe: indice + 2 < favoritos.count ? favoritos[indice + 2] : nil,
-                                        noLocal: local
-                                    )
-                                }
-                                .disabled(indice == favoritos.count - 1)
-                                Button("Mover para o início") {
-                                    armazenamento.moverFavorito(favorito, paraAntesDe: favoritos.first, noLocal: local)
-                                }
-                                .disabled(indice == 0)
-                                Button("Mover para o fim") {
-                                    armazenamento.moverFavorito(favorito, paraAntesDe: nil, noLocal: local)
-                                }
-                                .disabled(indice == favoritos.count - 1)
-                                Divider()
-                                Button("Tirar dos favoritos") {
-                                    armazenamento.alternarFavorito(favorito, noLocal: local?.id)
-                                }
-                            }
+                    HStack {
+                        Text("Favoritos deste local").fonteApp(.legenda).foregroundStyle(.secondary)
+                        Spacer()
+                        Button(organizandoFavoritos ? "Pronto" : "Reorganizar") {
+                            withAnimation(.easeInOut(duration: 0.15)) { organizandoFavoritos.toggle() }
                         }
+                        .buttonStyle(.link)
+                        .help("Mudar a ordem dos favoritos com as setas, ou tirar um deles")
                     }
-                    .padding(.vertical, 2)
+                    if organizandoFavoritos {
+                        organizarFavoritos(favoritos)
+                    } else {
+                        gradeDeFavoritos(favoritos)
+                    }
                 }
                 LabeledContent("Subpasta") {
                     // Menu em níveis, como no Finder: 1 - APAC › Fisioterapia › coluna.
